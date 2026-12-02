@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cipher Kitchen · RSA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FAFAF7;--ink:#14121A;--card:#fff;--mut:#5d5a66;--y:#FFD93D;--g:#6BCB77;--b:#7CC4FF;--r:#FF7A7A;--p:#C9B6FF;--dk:#14121A;--sh:5px 5px 0 var(--ink)}
+[data-theme=dark]{--bg:#16141D;--ink:#F3F0FF;--card:#221F2D;--mut:#aaa5bf;--sh:5px 5px 0 #000}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 'DM Sans',system-ui,sans-serif;display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;border-right:3px solid var(--ink);padding:24px 18px;display:flex;flex-direction:column;gap:18px;background:var(--p);color:var(--dk)}
+.logo{font:400 30px/1 'Archivo Black',system-ui,sans-serif;letter-spacing:-.02em}.logo small{display:block;font:700 12px 'Space Mono',monospace;margin-top:6px;letter-spacing:.04em}
+#nav{display:flex;flex-direction:column;gap:10px}
+#nav button{font:700 15px 'DM Sans';text-align:left;background:var(--card);color:var(--dk);border:3px solid var(--dk);border-radius:12px;padding:10px 14px;cursor:pointer;box-shadow:3px 3px 0 var(--dk)}
+#nav button.on{background:var(--y);transform:translate(3px,3px);box-shadow:none}
+#stat{font:400 12px/1.4 'Space Mono',monospace;margin:0;margin-top:auto}
+#mode{font:700 13px 'DM Sans';background:none;border:3px solid var(--dk);color:var(--dk);border-radius:10px;padding:6px;cursor:pointer}
+main{padding:34px 30px 60px;max-width:900px;width:100%}
+.pg{display:none}.pg.on{display:block}
+h2{font:400 38px/1.05 'Archivo Black',system-ui,sans-serif;margin:0 0 6px;letter-spacing:-.02em}
+h3{font:700 18px 'DM Sans';margin:26px 0 8px}
+.mut{color:var(--mut);margin:0 0 16px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+label{display:flex;flex-direction:column;gap:4px;font:700 13px 'Space Mono',monospace}
+input,textarea{font:400 16px 'Space Mono',monospace;background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:10px;padding:9px 11px;width:130px}
+textarea{width:100%;min-height:84px;resize:vertical}
+.btn{font:700 15px 'DM Sans';background:var(--r);color:var(--dk);border:3px solid var(--ink);border-radius:10px;padding:10px 20px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:none}.btn.g{background:var(--g)}.btn.b{background:var(--b)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px dashed var(--r);outline-offset:3px}
+.bad{color:#D6283A;font-weight:700;min-height:1.4em;margin:8px 0 0}[data-theme=dark] .bad{color:#FF8E9A}
+.tags{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:20px}
+.tag{border:3px solid var(--ink);border-radius:14px;padding:12px 14px;box-shadow:var(--sh);color:var(--dk);font:700 18px 'Space Mono',monospace;word-break:break-all}
+.tag i{display:block;font:700 12px 'DM Sans';font-style:normal;opacity:.75;margin-bottom:2px}
+.y{background:var(--y)}.g{background:var(--g)}.b{background:var(--b)}.p{background:var(--p)}.r{background:var(--r)}
+ol.log{margin:0;padding:0 0 0 22px;font:400 14px/1.9 'Space Mono',monospace;border-left:4px solid var(--ink);list-style:none;padding-left:14px}
+.legend,.lane{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.legend{font:700 12px 'Space Mono',monospace;color:var(--mut);margin:20px 0 6px}
+.lane{padding:8px 0;cursor:pointer}.lane.sel .chip{box-shadow:3px 3px 0 var(--ink)}
+.lane>*{animation:pop .4s both;animation-delay:calc(var(--i,0)*.14s + var(--j,0)*.16s)}
+.lane>:nth-child(n+3){--j:1}.lane>:nth-child(n+5){--j:2}.lane>:nth-child(n+7){--j:3}
+@keyframes pop{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+.chip{border:3px solid var(--ink);border-radius:999px;padding:4px 14px;font:700 15px 'Space Mono',monospace;color:var(--dk)}
+.lane u{text-decoration:none;font-weight:700}
+.big{font:400 26px 'Archivo Black',system-ui,sans-serif;letter-spacing:.05em;margin:14px 0 0;word-break:break-all}
+.sc{overflow-x:auto}table{border-collapse:collapse;font:400 13.5px 'Space Mono',monospace;margin:6px 0}
+th,td{border:2px solid var(--ink);padding:3px 10px;text-align:right}th{background:var(--y);color:var(--dk)}
+details.fn{border:3px solid var(--ink);border-radius:14px;margin:0 0 14px;background:var(--card);box-shadow:var(--sh)}
+summary{cursor:pointer;padding:12px 16px;display:flex;gap:14px;align-items:center;list-style:none}summary::-webkit-details-marker{display:none}
+summary b{background:var(--b);color:var(--dk);border:2px solid var(--ink);border-radius:8px;padding:1px 8px;font:700 13px 'Space Mono',monospace}
+summary code{font:700 15px 'Space Mono',monospace}
+.fb{padding:4px 16px 16px;border-top:3px dashed var(--ink)}.fb .mut{margin-top:12px}.fb input{width:100%}.fb label{flex:1 1 90px}
+.ans{font:700 20px 'Space Mono',monospace;margin:10px 0 0}
+.wait{display:none;font:700 14px 'Space Mono',monospace;margin-top:12px}
+@media(max-width:760px){body{grid-template-columns:1fr}
+ aside{position:static;height:auto;flex-direction:row;align-items:center;justify-content:space-between;border-right:0;border-bottom:3px solid var(--ink);padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top,0px))}#stat{display:none}.logo small{display:none}
+ #nav{position:fixed;left:0;right:0;bottom:0;flex-direction:row;gap:6px;background:var(--p);border-top:3px solid var(--dk);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+ #nav button{flex:1;text-align:center;padding:9px 2px;font-size:13px}main{padding:22px 16px 110px}h2{font-size:30px}input{width:100%}label{flex:1 1 38%}}
+@media(prefers-reduced-motion:reduce){.lane>*{animation:none}}
+</style></head><body>
+<aside><div class="logo">CIPHER<br>KITCHEN<small>RSA · C++ engine</small></div>
+<nav id="nav"><button class="on" data-p="keys">1 · Keys</button><button data-p="msg">2 · Message</button><button data-p="crack">3 · Crack</button><button data-p="lab">4 · Lab</button></nav>
+<p id="stat">Connecting to the C++ engine…</p><button id="mode">Light / dark</button></aside>
+<main>
+<section class="pg on" id="keys"><h2>Forge your keys</h2><p class="mut">Choose two primes and an exponent. The C++ code builds n and d.</p>
+ <div class="row"><label>p<input id="p" value="43" inputmode="numeric"></label><label>q<input id="q" value="59" inputmode="numeric"></label><label>e<input id="e" value="13" inputmode="numeric"></label><button class="btn" id="go1">Forge keys</button></div>
+ <p class="bad" id="e1" role="alert"></p><div id="k-out"></div></section>
+<section class="pg" id="msg"><h2>Lock a message</h2><p class="mut">Letters become numbers, numbers become blocks, and every block is raised to the power e.</p>
+ <textarea id="mt" aria-label="Message">Stop!</textarea>
+ <div class="row" style="margin-top:12px"><button class="btn" id="go2">Lock it</button><button class="btn b" id="mic">Speak</button></div>
+ <p class="bad" id="e2" role="alert"></p><div id="flow"></div><div id="more"></div>
+ <h3>Unlock</h3><textarea id="ct" aria-label="Ciphertext" placeholder="2081 2182"></textarea>
+ <div class="row" style="margin-top:12px"><button class="btn g" id="go3">Unlock it</button></div>
+ <p class="bad" id="e3" role="alert"></p><div id="back"></div><div class="big" id="plain"></div></section>
+<section class="pg" id="crack"><h2>Crack a small key</h2><p class="mut">Anyone can read n. Security depends on nobody being able to factor it. This one is small enough.</p>
+ <div class="row"><label>n<input id="cn" value="1000036000099" style="width:190px"></label><label>e<input id="ce" value="65537"></label></div>
+ <p style="margin:14px 0 4px"><label for="cc">Ciphertext</label></p><textarea id="cc" aria-label="Ciphertext">0614157364221 0502078796304 0031583460315</textarea>
+ <div class="row" style="margin-top:12px"><button class="btn" id="go4">Crack it</button></div>
+ <p class="wait" id="wait">C++ is trying divisors…</p><p class="bad" id="e4" role="alert"></p><div id="c-out"></div></section>
+<section class="pg" id="lab"><h2>Function lab</h2><p class="mut">One drawer per function in rsa.cpp. Answers come from your C++ code; the working is drawn by the page. generate_keys lives under Keys, and the text functions under Message.</p><div id="labs"></div></section>
+</main><script>
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const sep=n=>String(n).replace(/\B(?=(\d{3})+$)/g,',');
+/* helpers that only draw the working; the real answers come from rsa_ui (C++) */
+const mul=(a,b,m)=>{a%=m;b%=m;let r=0n;for(;b>0n;b>>=1n){if(b&1n)r=(r+a)%m;a=(a+a)%m}return r};
+const pw=(b,n,m,t)=>{let x=1n%m,p=b%m;for(let i=0;n>0n;i++,n>>=1n){const bit=n&1n;if(bit)x=mul(x,p,m);if(t)t.push([i,bit,p,x]);p=mul(p,p,m)}return x};
+const eg=(a,b)=>{const st=[];let r0=a,r1=b;while(r1){const q=r0/r1;st.push({a:r0,q,b:r1,r:r0%r1});[r0,r1]=[r1,r0%r1]}
+  let x=1n,y=0n;const back=[['start',x,y]];for(let i=st.length;i--;){const q=st[i].q;[x,y]=[y,x-q*y];back.push([q,x,y])}
+  return{g:r0,s:x,t:y,st,back}};
+const kOf=n=>{let z=25n,k=1;while(k<9&&z*100n+25n<n){z=z*100n+25n;k++}return k};
+const toBlocks=(txt,k)=>{let s=txt.replace(/[^a-z]/gi,'').toUpperCase();while(s.length%k)s+='X';const out=[];
+  for(let i=0;i<s.length;i+=k){const L=s.slice(i,i+k),nums=[...L].map(c=>c.charCodeAt(0)-65);
+    out.push({L,nums:nums.map(v=>String(v).padStart(2,'0')).join(' '),M:BigInt(nums.map(v=>String(v).padStart(2,'0')).join(''))})}return out};
+const T=(h,rows)=>`<div class="sc"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const PT=(b,n,m)=>{const t=[];pw(b,n,m,t);return T(['i','bit','power','x'],t)};
+let K=null,S={};
+async function run(...a){
+  const r=await fetch('/api',{method:'POST',body:JSON.stringify(a.map(String))}),t=(await r.text()).trim();
+  if(t.startsWith('ERR '))throw Error(t.slice(4));
+  if(t!=='OK'&&!t.startsWith('OK '))throw Error('Unexpected reply from the engine.');
+  return t.slice(2).trim().split(' ').filter(Boolean)}
+const num=id=>{const v=$(id).value.trim();if(!/^\d+$/.test(v))throw Error('Whole numbers only.');return BigInt(v)};
+$$('#nav button').forEach(b=>b.onclick=()=>{$$('#nav button').forEach(x=>x.classList.toggle('on',x===b));$$('.pg').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p))});
+const root=document.documentElement;
+if(matchMedia('(prefers-color-scheme:dark)').matches)root.dataset.theme='dark';
+$('#mode').onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark'};
+
+async function forge(){
+  $('#e1').textContent='';
+  try{const p=num('#p'),q=num('#q'),e=num('#e'),[n,d,k]=await run('keys',p,q,e),phi=(p-1n)*(q-1n);
+    K={p,q,e,n:BigInt(n),d:BigInt(d),k:+k,phi};const o=eg(e,phi);
+    $('#k-out').innerHTML=`<div class="tags"><div class="tag y"><i>public key (n, e)</i>${K.n}, ${e}</div><div class="tag g"><i>private key d</i>${K.d}</div><div class="tag b"><i>(p−1)(q−1)</i>${phi}</div><div class="tag p"><i>block size</i>${K.k} letter${K.k>1?'s':''}</div></div>
+     <h3>How d was found</h3><p class="mut">Divide forward, then substitute backward until 1 = s·e + t·φ.</p>
+     <ol class="log">${o.st.map(s=>`<li>${s.a} = ${s.q} × ${s.b} + ${s.r}</li>`).join('')}</ol>
+     <h3>Back-substitution</h3><ol class="log">${o.back.map(b=>`<li>q = ${b[0]} → (x, y) = (${b[1]}, ${b[2]})</li>`).join('')}</ol>
+     <p class="tag r" style="margin-top:16px">1 = (${o.s})·${e} + (${o.t})·${phi}<br>d = ${o.s<0n?o.s+' + '+phi:o.s} = ${K.d}</p>`}
+  catch(x){$('#e1').textContent=x.message}}
+const need=async()=>{if(!K)await forge();if(!K)throw Error('Fix the keys first.')};
+
+async function lock(){
+  $('#e2').textContent='';$('#more').innerHTML='';
+  try{await need();const txt=$('#mt').value,cs=await run('enc',K.n,K.e,txt);
+    if(!cs.length)throw Error('Type at least one letter.');
+    S.bl=toBlocks(txt,K.k);S.bl.forEach((b,i)=>b.C=cs[i]);
+    $('#flow').innerHTML=`<div class="legend">text › numbers › block M › C = M^${K.e} mod n</div>`+S.bl.map((b,i)=>
+      `<div class="lane" style="--i:${i}" data-i="${i}"><span class="chip p">${b.L}</span><u>›</u><span class="chip b">${b.nums}</span><u>›</u><span class="chip y">${b.M}</span><u>›</u><span class="chip g">${b.C}</span></div>`).join('')+'<p class="mut">Click a row to see the squaring table for that block.</p>';
+    $('#ct').value=cs.join(' ')}
+  catch(x){$('#e2').textContent=x.message}}
+$('#flow').onclick=ev=>{const l=ev.target.closest('.lane');if(!l)return;
+  $$('#flow .lane').forEach(x=>x.classList.toggle('sel',x===l));const b=S.bl[l.dataset.i];
+  $('#more').innerHTML=`<h3>${b.M}^${K.e} mod ${K.n}</h3><p class="mut">e is ${K.e.toString(2)} in binary. Square the power on every row; multiply it into x when the bit is 1.</p>`+PT(b.M,K.e,K.n)};
+async function unlock(){
+  $('#e3').textContent='';$('#plain').textContent='';
+  try{await need();const cs=$('#ct').value.match(/\d+/g)||[];if(!cs.length)throw Error('Paste ciphertext blocks first.');
+    const txt=(await run('dec',K.n,K.d,cs.join(' ')))[0]||'',Ms=await Promise.all(cs.map(c=>run('pow',c,K.d,K.n).then(r=>r[0]))),w=String(K.n).length;
+    $('#back').innerHTML=`<div class="legend">C › M = C^${K.d} mod n › letters</div>`+cs.map((c,i)=>
+      `<div class="lane" style="--i:${i}"><span class="chip g">${c.padStart(w,'0')}</span><u>›</u><span class="chip y">${Ms[i]}</span><u>›</u><span class="chip p">${txt.slice(i*K.k,(i+1)*K.k)}</span></div>`).join('');
+    $('#plain').textContent=txt}
+  catch(x){$('#e3').textContent=x.message}}
+async function crack(){
+  $('#e4').textContent='';$('#c-out').innerHTML='';
+  try{const n=num('#cn'),e=num('#ce');$('#wait').style.display='block';const t0=performance.now();
+    const[p,q,d,txt]=await run('brk',n,e,$('#cc').value);
+    $('#c-out').innerHTML=`<div class="tags"><div class="tag y"><i>p</i>${p}</div><div class="tag b"><i>q</i>${q}</div><div class="tag g"><i>private key d</i>${d}</div></div>
+     <div class="big">${txt||''}</div><p class="mut" style="margin-top:12px">${sep(BigInt(p)-1n)} trial divisions, ${Math.round(performance.now()-t0)} ms. A 2048-bit key would need about 10^308.</p>`}
+  catch(x){$('#e4').textContent=x.message}
+  $('#wait').style.display='none'}
+$('#go1').onclick=forge;$('#go2').onclick=lock;$('#go3').onclick=unlock;$('#go4').onclick=crack;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR)$('#mic').hidden=true;else $('#mic').onclick=()=>{try{const r=new SR();r.lang='en-US';$('#mic').textContent='Listening…';
+  r.onresult=ev=>{$('#mt').value=ev.results[0][0].transcript;lock()};r.onend=r.onerror=()=>{$('#mic').textContent='Speak'};r.start()}catch(x){$('#mic').textContent='Speak'}};
+
+/* function lab: id, signature, about, fields (* = modulus), samples, command, answer, working */
+const LAB=[
+{id:'B0',sig:'mul_mod(a, b, m)',about:'(a · b) mod m by repeated doubling, so nothing overflows.',f:['a','b','m*'],v:[7,8,5],c:'mulmod',o:r=>r[0],
+ w:([a,b,m])=>{a%=m;b%=m;let r=0n;const t=[];while(b>0n){const odd=!!(b&1n);if(odd)r=(r+a)%m;t.push([b,odd?'yes':'no',a,r]);a=(a+a)%m;b>>=1n}return T(['b','odd?','a','result'],t)}},
+{id:'B1',sig:'mod_exp(b, n, m)',about:'b^n mod m by repeated squaring.',f:['b','n','m*'],v:[3,644,645],c:'pow',o:r=>r[0],w:([b,n,m])=>PT(b,n,m)},
+{id:'B2',sig:'gcd(a, b)',about:'Euclid: replace (a, b) by (b, a mod b) until b is 0.',f:['a','b'],v:[252,198],c:'gcd',o:r=>r[0],
+ w:([a,b])=>T(['a','q','b','r'],eg(a,b).st.map(s=>[s.a,s.q,s.b,s.r]))},
+{id:'B3',sig:'extended_gcd(a, b, s, t)',about:'Divide forward, substitute backward: g = s·a + t·b.',f:['a','b'],v:[252,198],c:'egcd',o:r=>`g = ${r[0]}, s = ${r[1]}, t = ${r[2]}`,
+ w:([a,b])=>{const o=eg(a,b);return T(['a','q','b','r'],o.st.map(s=>[s.a,s.q,s.b,s.r]))+T(['q','x','y'],o.back)+`<p class="ans">${o.g} = (${o.s})·${a} + (${o.t})·${b}</p>`}},
+{id:'B4',sig:'mod_inverse(a, m)',about:'The x in 0 … m−1 with a·x ≡ 1 (mod m). It exists only if gcd(a, m) = 1.',f:['a','m*'],v:[43,600],c:'inv',o:r=>r[0],
+ w:([a,m],r)=>{const o=eg(a,m);return `<p class="ans">1 = (${o.s})·${a} + (${o.t})·${m}<br>x = ${o.s<0n?o.s+' + '+m:o.s} = ${r[0]}<br>check: ${a}·${r[0]} mod ${m} = ${(a*BigInt(r[0]))%m}</p>`}},
+{id:'B5',sig:'is_prime(n)',about:'Trial division: try d = 2, 3, … until d·d > n.',f:['n'],v:[2537],c:'prime',o:r=>r[0]==='1'?'prime':'not prime',
+ w:([n])=>{if(n<2n)return '<p class="mut">Numbers below 2 are not prime.</p>';if(n>10n**12n)return '<p class="mut">Trial division tests about √n divisors.</p>';
+  let d=2n;while(d<=n/d&&n%d)d++;return d<=n/d?`<p class="ans">${n} = ${d} × ${n/d}</p>`:`<p class="ans">No d from 2 to ${d-1n} divides ${n}</p>`}},
+{id:'B7',sig:'encrypt(M, n, e)',about:'M^e mod n for one block. M must be below n.',f:['M','n*','e'],v:[1819,2537,13],c:'encn',o:r=>r[0],w:([M,n,e])=>PT(M,e,n)},
+{id:'B7',sig:'decrypt(C, n, d)',about:'C^d mod n for one block. C must be below n.',f:['C','n*','d'],v:[981,2537,937],c:'decn',o:r=>r[0],w:([C,n,d])=>PT(C,d,n)},
+{id:'B8',sig:'block_size(n)',about:'The most letters k whose block ZZ…Z (2525…25) is still below n.',f:['n'],v:[2537],c:'bs',o:r=>r[0]+(r[0]==='1'?' letter':' letters'),
+ w:([n])=>{let z=25n,k=1;const t=[[1,z,'below n']];while(k<9){const nx=z*100n+25n,ok=nx<n;t.push([k+1,nx,ok?'below n':'too big, stop']);if(!ok)break;z=nx;k++}return T(['k','ZZ…Z','vs n'],t)}}
+];
+$('#labs').innerHTML=LAB.map((f,i)=>`<details class="fn"><summary><b>${f.id}</b><code>${f.sig}</code></summary><div class="fb"><p class="mut">${f.about}</p>
+ <div class="row">${f.f.map((n,j)=>`<label>${n.replace('*','')}<input id="f${i}_${j}" value="${f.v[j]}" inputmode="numeric"></label>`).join('')}<button class="btn" data-i="${i}">Run</button></div>
+ <p class="bad"></p><p class="ans"></p><div class="wk"></div></div></details>`).join('');
+$('#labs').onclick=async ev=>{const b=ev.target.closest('button');if(!b)return;
+  const i=+b.dataset.i,f=LAB[i],box=b.closest('.fb'),bad=box.querySelector('.bad'),ans=box.querySelector('.ans'),wk=box.querySelector('.wk');
+  bad.textContent='';ans.textContent='';wk.innerHTML='';
+  try{const v=f.f.map((n,j)=>{const s=$(`#f${i}_${j}`).value.trim();if(!/^\d+$/.test(s))throw Error('Whole numbers only.');
+      const q=BigInt(s);if(q>=2n**63n)throw Error('Keep numbers below 2^63.');if(n.endsWith('*')&&q<1n)throw Error('The modulus must be at least 1.');return q});
+    const r=await run(f.c,...v);ans.textContent=f.o(r);wk.innerHTML=f.w(v,r)}
+  catch(x){bad.textContent=x.message}};
+(async()=>{try{await run('keys',43,59,13);$('#stat').textContent='Engine online: results come from your C++ code (rsa.cpp).';await forge();await lock()}
+  catch(x){$('#stat').textContent='C++ engine not reachable. Build rsa_ui, run server.py, open http://localhost:8000.'}})();
+</script></body></html>
